@@ -35,12 +35,12 @@ sudo -u www-data .venv/bin/python manage.py createsuperuser
 sudo cp deploy/gunicorn.service deploy/qcluster.service /etc/systemd/system/
 sudo systemctl enable --now gunicorn qcluster
 sudo cp deploy/nginx.conf /etc/nginx/sites-available/invitations && sudo ln -s /etc/nginx/sites-available/invitations /etc/nginx/sites-enabled/
-sudo certbot --nginx -d trickshot.tech
+sudo certbot --nginx -d epeey.tz -d www.epeey.tz
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
 MySQL: `CREATE DATABASE invitations CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;` and a user with rights on it.
 
-Beem delivery reports: point the DLR URL in the Beem dashboard to `https://trickshot.tech/api/webhooks/delivery/`.
+Beem delivery reports: point the DLR URL in the Beem dashboard to `https://epeey.tz/api/webhooks/delivery/`.
 
 Updating: `git pull`, `pip install -r requirements.txt`, `manage.py migrate`, `collectstatic`, `systemctl restart gunicorn qcluster`.

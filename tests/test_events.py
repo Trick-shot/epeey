@@ -45,8 +45,9 @@ def test_message_requires_link_and_reports_segments(api_a, ws_a, event_a):
     assert api_a.put(url, {"body": "no link here"}).status_code == 400
     r = api_a.put(url, {"body": "Welcome {name}. " + "x" * 150 + " {link}"})
     assert r.status_code == 200 and r.data["segments"]["segments"] == 2 and r.data["segments"]["encoding"] == "GSM-7"
+    # Beem only takes GSM-7, so an emoji is dropped rather than switching the message to Unicode.
     r = api_a.put(url, {"body": "Welcome {name} 🎉 {link}"})
-    assert r.data["segments"]["encoding"] == "UCS-2"
+    assert r.data["segments"]["encoding"] == "GSM-7" and r.data["segments"]["converted"] is True
 
 
 def test_changing_template_invalidates_cards(api_a, ws_a, event_a, inv_a):

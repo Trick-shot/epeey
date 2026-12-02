@@ -15,6 +15,8 @@ from dataclasses import dataclass
 import requests
 from django.conf import settings
 
+from .text import to_gsm7
+
 log = logging.getLogger(__name__)
 
 
@@ -79,8 +81,10 @@ class BeemProvider(BaseProvider):
         payload = {
             "source_addr": self.sender_id,
             "schedule_time": "",
+            # 0 = GSM-7. Beem refuses any character outside it, so the text is converted
+            # here too; callers already convert, this is the last line of defence.
             "encoding": 0,
-            "message": body,
+            "message": to_gsm7(body),
             "recipients": [{"recipient_id": self.recipient_id(reference), "dest_addr": to.lstrip("+")}],
         }
         try:

@@ -58,8 +58,10 @@ class InvitationSerializer(serializers.ModelSerializer):
         return "".join(p[0] for p in parts[:2]).upper()
 
     def get_last_delivery(self, obj):
-        d = getattr(obj, "_last_delivery", None)
-        if d is None:
+        prefetched = getattr(obj, "deliveries_newest_first", None)  # set by the list view's Prefetch
+        if prefetched is not None:
+            d = prefetched[0] if prefetched else None
+        else:  # a single guest (create, update, detail): one query is fine
             d = obj.deliveries.order_by("-sequence").first()
         return DeliverySerializer(d).data if d else None
 

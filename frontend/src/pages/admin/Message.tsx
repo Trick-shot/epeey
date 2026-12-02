@@ -6,6 +6,7 @@ import type { MessageTemplate } from "../../api/types";
 import { Button, Field, useToast, ErrorState, Skel } from "../../components/ui";
 import { useEvent } from "./EventLayout";
 import { useWorkspace } from "./Shell";
+import { segments, toGsm7 } from "../../sms";
 
 export default function Message() {
   const { slug, eventId, refetch, event } = useEvent();
@@ -26,10 +27,10 @@ export default function Message() {
     onError: (e) => { const a = e as ApiError; setErr(a.field("body") ?? ""); setWelcomeErr(a.field("welcome_body") ?? ""); if (!a.field("body") && !a.field("welcome_body")) setErr(a.summary); },
   });
   const insert = (tok: string) => { const el = ta.current; if (!el) return setBody((b) => b + tok); const s = el.selectionStart, e = el.selectionEnd; setBody(body.slice(0, s) + tok + body.slice(e)); requestAnimationFrame(() => { el.focus(); el.setSelectionRange(s + tok.length, s + tok.length); }); };
-  const seg = segments(body.replace("{name}", "Amina Hassan").replace("{link}", "https://trickshot.tech/i/x7k2mq9f").replace("{event}", "Moses Nyoni Communion"));
-  const preview = body.replace("{name}", "Amina").replace("{link}", "trickshot.tech/i/x7k2mq9f").replace("{event}", "Moses Nyoni Communion");
+  const seg = segments(body.replace("{name}", "Amina Hassan").replace("{link}", "https://epeey.tz/i/x7k2mq9f").replace("{event}", "Moses Nyoni Communion"));
+  const preview = toGsm7(body.replace("{name}", "Amina").replace("{link}", "epeey.tz/i/x7k2mq9f").replace("{event}", "Moses Nyoni Communion"));
   const wSeg = segments(welcome.replace("{name}", "Amina Hassan").replace("{event}", event?.name ?? "Moses Nyoni Communion"));
-  const wPreview = welcome.replace("{name}", "Amina").replace("{event}", event?.name ?? "Moses Nyoni Communion");
+  const wPreview = toGsm7(welcome.replace("{name}", "Amina").replace("{event}", event?.name ?? "Moses Nyoni Communion"));
   const dirty = body !== (q.data?.body ?? "") || welcome !== (q.data?.welcome_body ?? "") || welcomeOn !== (q.data?.welcome_enabled ?? true);
   const welcomeBad = welcomeOn && (!welcome.trim() || welcome.includes("{link}"));
   const { workspace } = useWorkspace();
@@ -49,7 +50,7 @@ export default function Message() {
           <b>{seg.characters} characters, {seg.segments} SMS per guest</b>
           <span className="mono quiet" style={{ fontSize: 13 }}>{guestCount != null ? `${seg.segments * guestCount} messages for ${guestCount} guests` : ""}</span>
         </div>
-        <div className="quiet" style={{ fontSize: 13 }}>{seg.encoding === "UCS-2" ? "A curly quote or emoji dropped the limit to 70 characters per SMS. Remove it to halve your cost." : seg.characters > 160 ? "Under 160 characters would halve this. A curly quote or emoji drops the limit to 70 and doubles it again." : "Fits in one SMS. A curly quote or emoji would drop the limit to 70 and double it."}</div>
+        <div className="quiet" style={{ fontSize: 13 }}>{seg.converted ? "Curly quotes and dashes go out as plain ones, and emoji are left out. SMS carries plain text only; the phone shows exactly what arrives." : seg.characters > 160 ? "Under 160 characters would fit in one SMS and halve the cost." : "Fits in one SMS."}</div>
         {!body.includes("{link}") && <div className="quiet" style={{ fontSize: 13 }}>The message must contain {"{link}"}, or guests have nothing to open.</div>}
 
         <div className="welcome-block">
@@ -93,13 +94,4 @@ export default function Message() {
       </div>
     </div>
   );
-}
-
-const GSM7 = "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
-const GSM7_EXT = "^{}\\[~]|€";
-export function segments(text: string) {
-  const gsm = [...text].every((c) => GSM7.includes(c) || GSM7_EXT.includes(c));
-  const length = gsm ? [...text].reduce((n, c) => n + (GSM7_EXT.includes(c) ? 2 : 1), 0) : text.length;
-  const single = gsm ? 160 : 70, multi = gsm ? 153 : 67;
-  return { characters: length, segments: length <= single ? 1 : Math.ceil(length / multi), encoding: gsm ? "GSM-7" : "UCS-2" };
 }

@@ -1,6 +1,7 @@
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
+from apps.messaging.text import to_gsm7
 from apps.tenancy.models import WorkspaceOwnedModel
 
 
@@ -103,11 +104,13 @@ class MessageTemplate(WorkspaceOwnedModel):
 
     PLACEHOLDERS = ("{name}", "{link}", "{event}")
 
+    # Rendered text is what the guest receives: converted to the plain SMS alphabet here, so the
+    # stored delivery, the preview, the bill and the provider all see the same string.
     def render(self, *, name: str, link: str) -> str:
-        return self.body.replace("{name}", name).replace("{link}", link).replace("{event}", self.event.name)
+        return to_gsm7(self.body.replace("{name}", name).replace("{link}", link).replace("{event}", self.event.name))
 
     def render_welcome(self, *, name: str) -> str:
-        return self.welcome_body.replace("{name}", name).replace("{event}", self.event.name).strip()
+        return to_gsm7(self.welcome_body.replace("{name}", name).replace("{event}", self.event.name)).strip()
 
 
 DEFAULT_MESSAGES = {

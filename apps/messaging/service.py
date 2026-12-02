@@ -12,6 +12,7 @@ from django.utils import timezone
 from apps.tenancy.models import UsageRecord
 
 from .providers import SendResult, get_provider_for
+from .text import sms_segments, to_gsm7  # noqa: F401  (sms_segments is imported from here by events and billing)
 
 
 def record_usage(workspace, channel: str = "sms", n: int = 1):
@@ -23,6 +24,8 @@ def record_usage(workspace, channel: str = "sms", n: int = 1):
 
 def send_transactional_sms(*, workspace, to: str, body: str, reference: str | None = None, kind: str | None = None, event=None, invitation=None, recipient: str = "") -> SendResult:
     """Send one SMS. With `kind`, the accepted SMS is also written to the billing ledger."""
+    # Bill exactly what is sent: a workspace name like "Mama’s Kitchen" must not fail the send.
+    body = to_gsm7(body)
     provider = get_provider_for(workspace)
     result = provider.send(to=to, body=body, reference=reference or uuid.uuid4().hex)
     record_usage(workspace, "sms")
@@ -32,21 +35,3 @@ def send_transactional_sms(*, workspace, to: str, body: str, reference: str | No
         record_charge(workspace=workspace, body=body, kind=kind, event=event, invitation=invitation, recipient=recipient, provider_message_id=result.provider_message_id)
     return result
 
-
-# GSM-7 basic set; anything outside it forces UCS-2 and halves the segment size.
-_GSM7 = set(
-    "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà"
-)
-_GSM7_EXT = set("^{}\\[~]|€")
-
-
-def sms_segments(text: str) -> dict:
-    """Character count and SMS segment count, the way the message editor shows them."""
-    if all(c in _GSM7 or c in _GSM7_EXT for c in text):
-        length = sum(2 if c in _GSM7_EXT else 1 for c in text)
-        single, multi, encoding = 160, 153, "GSM-7"
-    else:
-        length = len(text)
-        single, multi, encoding = 70, 67, "UCS-2"
-    segments = 1 if length <= single else -(-length // multi)
-    return {"characters": length, "segments": segments, "encoding": encoding}

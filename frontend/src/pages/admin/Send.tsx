@@ -7,7 +7,7 @@ import { tzs } from "../platform/money";
 import { useWorkspace } from "./Shell";
 import { Badge, Button, Track, useToast, DoneTick, ErrorState, Skel, SkelPanel } from "../../components/ui";
 import { useEvent } from "./EventLayout";
-import { segments } from "./Message";
+import { segments } from "../../sms";
 
 type Phase = "idle" | "sending" | "done";
 

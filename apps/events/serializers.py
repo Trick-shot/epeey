@@ -73,15 +73,17 @@ class MessageTemplateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"welcome_body": "The welcome message has no link to insert. Remove {link}."})
         return attrs
 
+    # Counted on the text as typed, so "converted" tells the editor that curly quotes, dashes or
+    # emoji were changed; the counts themselves are for the converted text that is sent.
     def get_welcome_segments(self, obj):
-        return sms_segments(obj.render_welcome(name="Amina Hassan"))
+        return sms_segments(obj.welcome_body.replace("{name}", "Amina Hassan").replace("{event}", obj.event.name).strip())
 
     def get_welcome_preview(self, obj):
         return obj.render_welcome(name="Amina Hassan")
 
     def get_segments(self, obj):
-        sample = obj.render(name="Amina Hassan", link="https://trickshot.tech/i/x7k2mq9f")
+        sample = obj.body.replace("{name}", "Amina Hassan").replace("{link}", "https://epeey.tz/i/x7k2mq9f").replace("{event}", obj.event.name)
         return sms_segments(sample)
 
     def get_preview(self, obj):
-        return obj.render(name="Amina Hassan", link="https://trickshot.tech/i/x7k2mq9f")
+        return obj.render(name="Amina Hassan", link="https://epeey.tz/i/x7k2mq9f")

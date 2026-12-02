@@ -7,7 +7,7 @@ Last updated 2026-11-19. Written for whoever picks this up next (human or agent)
 Run, test and deploy the multi-tenant QR invitation platform (Django 5 + DRF backend, React 19 + Vite frontend) for Erick (Trick-shot), then keep the test site current with `main`.
 
 - Repo: https://github.com/Trick-shot/invitation_system (private). `v2` was merged into `main` on 2026-11-11 with `--no-ff`; `v2` is kept, `main` is the deploy branch.
-- Test site: https://test.trickshot.tech
+- Site: https://epeey.tz (moved from test.trickshot.tech on 2026-12-02; the old host 301-redirects every path, see deploy/nginx-old-domain-redirect.conf)
 - Real SMS via Beem Africa, real email via Brevo SMTP, scanner at the door as the single authority on admission.
 - Working style requested: mentor style (explain why before fixing), show commands and reasons, ask before sudo/destructive actions, never put secrets in chat or git, never print `.env`, never touch the other server 38.242.218.198.
 

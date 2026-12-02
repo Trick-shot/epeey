@@ -40,8 +40,10 @@ class InvitationViewSet(WorkspaceViewSet):
         return ctx
 
     def get_queryset(self):
+        # to_attr gives the serializer a plain list. Calling .order_by() or .first() on the related
+        # manager would ignore the prefetch and run one query per guest (Sentry INVITATIONS-BACKEND-2).
         qs = Invitation.objects.filter(event=self.get_event()).prefetch_related(
-            Prefetch("deliveries", queryset=Delivery.objects.order_by("-sequence"))
+            Prefetch("deliveries", queryset=Delivery.objects.order_by("-sequence"), to_attr="deliveries_newest_first")
         )
         p = self.request.query_params
         if q := p.get("q"):

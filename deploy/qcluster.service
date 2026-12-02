@@ -1,6 +1,9 @@
 [Unit]
 Description=Invitation platform background worker (django-q)
 After=network.target mysql.service
+# Restart with MySQL: needrestart restarts mysql after library upgrades, and a worker left running
+# against a stopped database fails every job until it is restarted (Sentry INVITATIONS-BACKEND-4, -5).
+PartOf=mysql.service
 
 [Service]
 User=www-data

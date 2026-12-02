@@ -71,7 +71,7 @@ export default function Billing() {
                 <Pager page={pg.page} pages={pg.pages} count={pg.count} pageSize={pg.pageSize} noun="events" onPage={(p) => { pg.setPage(p); scrollToTable(top.current); }} onPageSize={(n) => { setSize(n); pg.setPage(1); }} />
               </div>
               {b.to_pay_now > 0 && <HowToPay pay={b.how_to_pay} amount={b.to_pay_now} due={invoiced?.bill.due_at ?? null} />}
-              <div className="note"><b>How the amount is worked out</b><p>{rateChanged(b.prices_used, b.price_per_sms) ? `Each SMS is charged at the price on the day it was sent: TZS ${rateLabel(b.prices_used)} so far, TZS ${tzs(b.price_per_sms)} from now on. ` : `Every SMS costs TZS ${tzs(b.price_per_sms)}. `}A message up to 160 characters is 1 SMS, longer ones are 2 or more, and an emoji or curly quote lowers the limit to 70. Open a bill to see every message it charges for, or download it as a spreadsheet.</p></div>
+              <div className="note"><b>How the amount is worked out</b><p>{rateChanged(b.prices_used, b.price_per_sms) ? `Each SMS is charged at the price on the day it was sent: TZS ${rateLabel(b.prices_used)} so far, TZS ${tzs(b.price_per_sms)} from now on. ` : `Every SMS costs TZS ${tzs(b.price_per_sms)}. `}A message up to 160 characters is 1 SMS, longer ones are 2 or more. Curly quotes and emoji are turned into plain text before sending, so they never add to the count. Open a bill to see every message it charges for, or download it as a spreadsheet.</p></div>
             </>
           )}
       </div>
