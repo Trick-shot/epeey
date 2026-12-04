@@ -36,7 +36,7 @@ def test_create_invitation_normalises_and_generates_card(api_a, ws_a, event_a):
     with Image.open(inv.card.path) as im:
         assert im.size == (600, 900)
         # The QR sits at the slot: a dark module should exist inside it, none at the top-left corner.
-        assert all(abs(a - b) <= 2 for a, b in zip(im.getpixel((5, 5)), (250, 248, 244)))  # JPEG: near, not exact
+        assert all(abs(a - b) <= 2 for a, b in zip(im.getpixel((5, 5)), (250, 248, 244), strict=True))  # JPEG: near, not exact
         x, y, size = event_a.template.slot_pixels()
         assert any(im.getpixel((x + i, y + size // 2)) == (17, 17, 17) for i in range(size))
 

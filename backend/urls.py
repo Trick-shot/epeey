@@ -10,7 +10,14 @@ from apps.events.views import EventViewSet
 from apps.invitations.views import InvitationViewSet, PublicInvitationView
 from apps.messaging.views import DeliveryReportView
 from apps.scanning.views import ScanEventsView, ScanLogViewSet, ScanSearchView, ScanView
-from apps.tenancy.platform_views import EarningsView, PlatformEventBillView, PlatformSettingsView, PlatformWorkspaceViewSet, RepriceOpenBillsView, SmsRatesView
+from apps.tenancy.platform_views import (
+    EarningsView,
+    PlatformEventBillView,
+    PlatformSettingsView,
+    PlatformWorkspaceViewSet,
+    RepriceOpenBillsView,
+    SmsRatesView,
+)
 from apps.tenancy.settings_views import (
     WorkspaceActivityView,
     WorkspaceCredentialView,

@@ -180,6 +180,9 @@ class SupportSession(models.Model):
     class Meta:
         ordering = ["-started_at"]
 
+    def __str__(self):
+        return f"{self.get_mode_display()} of {self.workspace} by {self.user}"
+
     @property
     def is_active(self) -> bool:
         from django.utils import timezone
@@ -210,6 +213,9 @@ class AuditEvent(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.workspace}: {self.summary}"
 
 
 class PlatformSettings(models.Model):
