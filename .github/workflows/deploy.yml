@@ -22,4 +22,4 @@ jobs:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-          script: sudo bash /var/www/projects/invitation_system/deploy/update.sh
+          script: sudo bash /var/www/projects/epeey/deploy/update.sh

@@ -1,5 +1,5 @@
 [Unit]
-Description=Invitation platform (gunicorn)
+Description=Epeey web app (gunicorn)
 After=network.target mysql.service
 # Restart with MySQL: needrestart restarts mysql after library upgrades, and a worker left running
 # against a stopped database fails every job until it is restarted (Sentry INVITATIONS-BACKEND-4, -5).
@@ -8,11 +8,11 @@ PartOf=mysql.service
 [Service]
 User=www-data
 Group=www-data
-WorkingDirectory=/srv/invitations
-EnvironmentFile=/srv/invitations/.env
-# /run is root-owned; systemd creates /run/invitations for www-data so gunicorn can bind there.
-RuntimeDirectory=invitations
-ExecStart=/srv/invitations/.venv/bin/gunicorn backend.wsgi:application --workers 3 --bind unix:/run/invitations/gunicorn.sock --timeout 60
+WorkingDirectory=/srv/epeey
+EnvironmentFile=/srv/epeey/.env
+# /run is root-owned; systemd creates /run/epeey for www-data so gunicorn can bind there.
+RuntimeDirectory=epeey
+ExecStart=/srv/epeey/.venv/bin/gunicorn backend.wsgi:application --workers 3 --bind unix:/run/epeey/gunicorn.sock --timeout 60
 Restart=always
 
 [Install]

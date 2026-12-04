@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# One-shot server setup for the invitation platform on Ubuntu 22.04/24.04.
+# One-shot server setup for Epeey on Ubuntu 22.04/24.04.
 #
-#   curl -fsSL https://raw.githubusercontent.com/Trick-shot/invitation_system/main/deploy/bootstrap.sh | sudo DOMAIN=test.trickshot.tech OWNER_EMAIL=you@example.com bash
+#   curl -fsSL https://raw.githubusercontent.com/Trick-shot/epeey/main/deploy/bootstrap.sh | sudo DOMAIN=epeey.tz OWNER_EMAIL=you@example.com bash
 #
 # Optional env: BRANCH (default main), BEEM_API_KEY, BEEM_SECRET_KEY, BEEM_SENDER_ID, OWNER_PASSWORD, SEED_DEMO=1 (demo users with a public password: test sites only), SKIP_CERTBOT=1
 # Safe to re-run: it updates in place.
 set -euo pipefail
 
-DOMAIN="${DOMAIN:-test.trickshot.tech}"
+DOMAIN="${DOMAIN:-epeey.tz}"
 BRANCH="${BRANCH:-main}"
-REPO="${REPO:-https://github.com/Trick-shot/invitation_system}"
-APP_DIR="${APP_DIR:-/var/www/projects/invitation_system}"
+REPO="${REPO:-https://github.com/Trick-shot/epeey}"
+APP_DIR="${APP_DIR:-/var/www/projects/epeey}"
 mkdir -p "$(dirname "$APP_DIR")"
 APP_USER="www-data"
 OWNER_EMAIL="${OWNER_EMAIL:-}"
@@ -45,9 +45,11 @@ else
   fi
   NODE_PATH_PREFIX="/opt/node22/bin:"
 fi
-echo "NODE_PATH_PREFIX=${NODE_PATH_PREFIX}" > /etc/invitations-build.env
+echo "NODE_PATH_PREFIX=${NODE_PATH_PREFIX}" > /etc/epeey-build.env
 
 say "MySQL database"
+# The database and its user keep the name `invitations` from before the app was called Epeey: the live
+# server's data is in it, and renaming a database means moving every table. Nothing outside the server sees it.
 DB_PASS_FILE=/root/.invitations-db-pass
 # Upper, lower, digit and a '!' so it passes MySQL's validate_password at any policy level
 # (a shared server may have it on). '!' is safe unquoted in .env and inside the SQL quotes.
@@ -118,32 +120,32 @@ say "Frontend build"
 sudo -u "$APP_USER" -H bash -c "export PATH=${NODE_PATH_PREFIX}\$PATH npm_config_cache=$APP_DIR/.cache/npm; cd $APP_DIR/frontend && npm ci --no-audit --no-fund && npm run build"
 
 say "Services"
-sed "s#/srv/invitations#${APP_DIR}#g" "$APP_DIR/deploy/gunicorn.service" > /etc/systemd/system/invitations.service
-sed "s#/srv/invitations#${APP_DIR}#g" "$APP_DIR/deploy/qcluster.service" > /etc/systemd/system/invitations-q.service
+sed "s#/srv/epeey#${APP_DIR}#g" "$APP_DIR/deploy/gunicorn.service" > /etc/systemd/system/epeey.service
+sed "s#/srv/epeey#${APP_DIR}#g" "$APP_DIR/deploy/qcluster.service" > /etc/systemd/system/epeey-q.service
 systemctl daemon-reload
-systemctl enable --now invitations invitations-q
-systemctl restart invitations invitations-q
+systemctl enable --now epeey epeey-q
+systemctl restart epeey epeey-q
 
 say "Nginx"
-sed -e "s/trickshot.tech/${DOMAIN}/g" -e "s#/srv/invitations#${APP_DIR}#g" "$APP_DIR/deploy/nginx.conf" > /etc/nginx/sites-available/invitations
+sed -e "s/epeey\.tz/${DOMAIN}/g" -e "s#/srv/epeey#${APP_DIR}#g" "$APP_DIR/deploy/nginx.conf" > /etc/nginx/sites-available/epeey
 # Before certbot runs there is no certificate: serve plain HTTP first.
 if [ ! -f "/etc/letsencrypt/live/${DOMAIN}/fullchain.pem" ]; then
-  cat > /etc/nginx/sites-available/invitations <<NG
+  cat > /etc/nginx/sites-available/epeey <<NG
 server {
     listen 80;
     server_name ${DOMAIN};
     client_max_body_size 20m;
     root ${APP_DIR}/frontend/dist;
     index index.html;
-    location /api/ { proxy_pass http://unix:/run/invitations/gunicorn.sock; proxy_set_header Host \$host; proxy_set_header X-Forwarded-Proto \$scheme; proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for; }
-    location /admin/ { proxy_pass http://unix:/run/invitations/gunicorn.sock; proxy_set_header Host \$host; proxy_set_header X-Forwarded-Proto \$scheme; }
+    location /api/ { proxy_pass http://unix:/run/epeey/gunicorn.sock; proxy_set_header Host \$host; proxy_set_header X-Forwarded-Proto \$scheme; proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for; }
+    location /admin/ { proxy_pass http://unix:/run/epeey/gunicorn.sock; proxy_set_header Host \$host; proxy_set_header X-Forwarded-Proto \$scheme; }
     location /static/ { alias ${APP_DIR}/staticfiles/; expires 30d; }
     location /media/ { alias ${APP_DIR}/media/; expires 7d; add_header X-Robots-Tag "noindex"; }
     location / { try_files \$uri /index.html; }
 }
 NG
 fi
-ln -sf /etc/nginx/sites-available/invitations /etc/nginx/sites-enabled/invitations
+ln -sf /etc/nginx/sites-available/epeey /etc/nginx/sites-enabled/epeey
 # Remove nginx's stock welcome site only if it is still the stock file; a shared server may
 # have real sites in there, and those are left alone.
 if [ -f /etc/nginx/sites-enabled/default ] && grep -q 'server_name _;' /etc/nginx/sites-enabled/default && ! grep -q 'proxy_pass\|fastcgi_pass' /etc/nginx/sites-enabled/default; then
@@ -155,7 +157,7 @@ if [ "${SKIP_CERTBOT:-0}" != "1" ]; then
   say "HTTPS (certbot)"
   if certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos --redirect -m "${OWNER_EMAIL:-admin@${DOMAIN}}"; then
     sed -i 's/^SECURE_SSL_REDIRECT=False/SECURE_SSL_REDIRECT=True/' "$APP_DIR/.env"
-    systemctl restart invitations
+    systemctl restart epeey
   else
     echo "certbot failed (is DNS for ${DOMAIN} pointing here yet?). The site is up on plain HTTP; re-run this script once DNS resolves."
   fi
@@ -180,5 +182,5 @@ fi
 
 say "Done"
 echo "Site:   http${SKIP_CERTBOT:+}://${DOMAIN}  (https once certbot succeeded)"
-echo "Logs:   journalctl -u invitations -u invitations-q -f"
+echo "Logs:   journalctl -u epeey -u epeey-q -f"
 echo "Update: sudo bash ${APP_DIR}/deploy/update.sh"
