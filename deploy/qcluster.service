@@ -1,5 +1,5 @@
 [Unit]
-Description=Invitation platform background worker (django-q)
+Description=Epeey background worker (django-q)
 After=network.target mysql.service
 # Restart with MySQL: needrestart restarts mysql after library upgrades, and a worker left running
 # against a stopped database fails every job until it is restarted (Sentry INVITATIONS-BACKEND-4, -5).
@@ -8,9 +8,9 @@ PartOf=mysql.service
 [Service]
 User=www-data
 Group=www-data
-WorkingDirectory=/srv/invitations
-EnvironmentFile=/srv/invitations/.env
-ExecStart=/srv/invitations/.venv/bin/python manage.py qcluster
+WorkingDirectory=/srv/epeey
+EnvironmentFile=/srv/epeey/.env
+ExecStart=/srv/epeey/.venv/bin/python manage.py qcluster
 Restart=always
 # qcluster does not always exit on SIGTERM; do not hold restarts for systemd's 90s default.
 # Interrupted jobs are re-queued by django-q (Q_CLUSTER retry).

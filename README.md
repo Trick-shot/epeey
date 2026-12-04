@@ -1,4 +1,4 @@
-# Trickshot Invitations
+# Epeey
 
 Multi-tenant QR invitation platform: a workspace per client, events with a card template and a QR slot, guests imported from phone contacts, vCard, CSV or a pasted list, invitations sent by SMS (Beem Africa), and a phone scanner at the door that is the single authority on admission.
 
