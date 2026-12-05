@@ -32,6 +32,16 @@ def run_on_commit_now(monkeypatch, settings):
     settings.FIELD_ENCRYPTION_KEY = "u4lhUeeUbJPtXwMo2OT2U8H8tVxH2A1nZpM1nQ0tXGk="
 
 
+@pytest.fixture(autouse=True)
+def fresh_throttles():
+    """Rate limits count in the cache, which outlives a test; start each test from zero."""
+    from django.core.cache import cache
+
+    cache.clear()
+    yield
+    cache.clear()
+
+
 def make_user(email, password="correct-horse-battery", **kw):
     return User.objects.create_user(email=email, password=password, **kw)
 

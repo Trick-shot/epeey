@@ -8,7 +8,10 @@ interface Auth {
   me: Me | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<Me>;
-  register: (email: string, password: string, full_name?: string) => Promise<Me>;
+  /** Step 1 of sign up: emails a 6-digit code. Nothing exists until verifySignup. */
+  register: (email: string, password: string, full_name?: string) => Promise<{ email: string; expires_in: number }>;
+  verifySignup: (email: string, code: string) => Promise<Me>;
+  resendSignupCode: (email: string) => Promise<void>;
   signOut: () => void;
   refresh: () => Promise<Me | null>;
 }
@@ -40,16 +43,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = useCallback(async (email: string, password: string, full_name = "") => {
-    const t = await api<{ access: string; refresh: string; workspace: string }>("/api/auth/register/", { method: "POST", body: { email, password, full_name }, auth: false });
+    return api<{ email: string; expires_in: number }>("/api/auth/register/", { method: "POST", body: { email, password, full_name }, auth: false });
+  }, []);
+
+  const verifySignup = useCallback(async (email: string, code: string) => {
+    const t = await api<{ access: string; refresh: string; workspace: string }>("/api/auth/register/verify/", { method: "POST", body: { email, code }, auth: false });
     tokens.set(t.access, t.refresh);
     const m = await api<Me>("/api/me/");
     setMe(m);
     return m;
   }, []);
 
+  const resendSignupCode = useCallback(async (email: string) => {
+    await api("/api/auth/register/resend/", { method: "POST", body: { email }, auth: false });
+  }, []);
+
   const signOut = useCallback(() => { tokens.clear(); setMe(null); qc.clear(); }, [qc]);
 
-  const value = useMemo(() => ({ me, loading, signIn, register, signOut, refresh }), [me, loading, signIn, register, signOut, refresh]);
+  const value = useMemo(
+    () => ({ me, loading, signIn, register, verifySignup, resendSignupCode, signOut, refresh }),
+    [me, loading, signIn, register, verifySignup, resendSignupCode, signOut, refresh],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

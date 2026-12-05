@@ -28,54 +28,65 @@ class ThrottledTokenView(TokenObtainPairView):
 
 
 class RegisterView(APIView):
-    """POST email + password: creates the user, a workspace they own, and an admin
-    membership, then returns tokens so the app can sign them straight in."""
+    """Step 1 of sign up. POST email + password: emails a 6-digit code. Nothing is created
+    until the code comes back to RegisterVerifyView (see apps/accounts/signup.py)."""
 
     permission_classes = [AllowAny]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
     def post(self, request):
+        from .signup import CODE_TTL, SignupError, start_signup
+
         ser = RegisterSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
-        from django.db import transaction
-        from django.utils.text import slugify
+        email = ser.validated_data["email"]
+        try:
+            start_signup(email=email, password=ser.validated_data["password"], full_name=ser.validated_data.get("full_name", ""))
+        except SignupError as exc:
+            return Response({exc.field: [exc.message]}, status=exc.status)
+        return Response(
+            {"detail": f"We sent a 6-digit code to {email}.", "email": email, "expires_in": int(CODE_TTL.total_seconds())},
+            status=status.HTTP_202_ACCEPTED,
+        )
+
+
+class RegisterVerifyView(APIView):
+    """Step 2 of sign up. POST email + code: creates the account and its workspace (or turns
+    on the workspaces this email was invited to), then returns tokens to sign straight in."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+    def post(self, request):
         from rest_framework_simplejwt.tokens import RefreshToken
 
-        from apps.tenancy.models import Workspace
+        from .signup import SignupError, verify_signup
 
-        from .models import User
-
-        email = ser.validated_data["email"]
-        full_name = ser.validated_data.get("full_name", "")
-        with transaction.atomic():
-            user, _ = User.objects.get_or_create(email=email, defaults={"full_name": full_name})
-            if full_name and not user.full_name:
-                user.full_name = full_name
-            user.set_password(ser.validated_data["password"])
-            user.save()
-            # Invited but never finished set-password: activate what they were invited to
-            # instead of giving them a second, empty workspace.
-            pending = Membership.objects.filter(user=user)
-            if pending.exists():
-                pending.update(is_active=True)
-                ws = pending.select_related("workspace").order_by("id").first().workspace
-                refresh = RefreshToken.for_user(user)
-                return Response(
-                    {"access": str(refresh.access_token), "refresh": str(refresh), "workspace": ws.slug}, status=status.HTTP_201_CREATED
-                )
-            local = email.split("@")[0]
-            display = (full_name.split()[0] if full_name else local).strip()
-            base = slugify(local)[:40] or "workspace"
-            slug, n = base, 2
-            while Workspace.objects.filter(slug=slug).exists():
-                slug, n = f"{base}-{n}", n + 1
-            ws = Workspace.objects.create(slug=slug, name=f"{display}'s workspace")
-            Membership.objects.create(user=user, workspace=ws, role=ADMIN, is_active=True)
+        try:
+            user, ws = verify_signup(email=str(request.data.get("email", "")), code=str(request.data.get("code", "")))
+        except SignupError as exc:
+            return Response({exc.field: [exc.message]}, status=exc.status)
         refresh = RefreshToken.for_user(user)
-        return Response(
-            {"access": str(refresh.access_token), "refresh": str(refresh), "workspace": ws.slug}, status=status.HTTP_201_CREATED
-        )
+        return Response({"access": str(refresh.access_token), "refresh": str(refresh), "workspace": ws.slug}, status=status.HTTP_201_CREATED)
+
+
+class RegisterResendView(APIView):
+    """POST email: a new code for a sign-up that is waiting. Always 200 unless asked too often."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+    def post(self, request):
+        from .signup import SignupError, resend_code
+
+        try:
+            resend_code(str(request.data.get("email", "")))
+        except SignupError as exc:
+            return Response({exc.field: [exc.message]}, status=exc.status)
+        return Response({"detail": "If a sign-up is waiting for that email, a new code is on its way."})
 
 
 class ForgotPasswordView(APIView):
