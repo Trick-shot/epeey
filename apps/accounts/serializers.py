@@ -65,11 +65,26 @@ class MeSerializer(serializers.ModelSerializer):
     memberships = serializers.SerializerMethodField()
     support = serializers.SerializerMethodField()
     initials = serializers.CharField(read_only=True)
+    has_password = serializers.SerializerMethodField()
+    email_verified = serializers.SerializerMethodField()
+    social_logins = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ("id", "email", "full_name", "phone", "initials", "is_platform_owner", "memberships", "support")
+        fields = (
+            "id", "email", "full_name", "phone", "initials", "is_platform_owner", "memberships", "support",
+            "has_password", "email_verified", "social_logins",
+        )
         read_only_fields = ("email", "is_platform_owner")
+
+    def get_has_password(self, user):
+        return user.has_usable_password()
+
+    def get_email_verified(self, user):
+        return user.email_verified_at is not None
+
+    def get_social_logins(self, user):
+        return [{"provider": s.provider, "email": s.email} for s in user.social_logins.all()]
 
     def validate_full_name(self, value):
         value = (value or "").strip()

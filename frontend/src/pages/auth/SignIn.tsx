@@ -6,6 +6,7 @@ import { whenIdle } from "../../lazy";
 import { preloadAdmin, Scanner } from "../../pages";
 import { Button, Field, Input } from "../../components/ui";
 import { AuthFrame } from "./AuthFrame";
+import { SocialButtons, socialErrorText, type Provider } from "./SocialButtons";
 import "./auth.css";
 
 const STAFF_EMAIL_KEY = "ti.staff.email";
@@ -16,11 +17,12 @@ const STAFF_EMAIL_KEY = "ti.staff.email";
  * wording and where you land (always the scanner). Roles still decide access.
  */
 export default function SignIn({ staff = false }: { staff?: boolean }) {
-  const { me, signIn } = useAuth();
+  const { me, signIn, socialSignIn } = useAuth();
   const nav = useNavigate();
   const [email, setEmail] = useState(() => (staff ? safeGet(STAFF_EMAIL_KEY) : "") ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [socialError, setSocialError] = useState("");
   const [busy, setBusy] = useState(false);
   const from = (useLocation().state as { from?: string } | null)?.from;
   // Back to where a signed-out link pointed (e.g. a shared event URL), else the person's home.
@@ -37,6 +39,12 @@ export default function SignIn({ staff = false }: { staff?: boolean }) {
     finally { setBusy(false); }
   };
 
+  const social = async (provider: Provider, idToken: string, fullName: string) => {
+    setSocialError("");
+    try { const m = await socialSignIn(provider, idToken, fullName); nav(landing(m), { replace: true }); }
+    catch (err) { setSocialError(socialErrorText(err, provider)); }
+  };
+
   return (
     <AuthFrame blob={!staff}>
       {staff && (
@@ -47,6 +55,8 @@ export default function SignIn({ staff = false }: { staff?: boolean }) {
       )}
       <h1>{staff ? "Sign in as staff" : "Sign in"}</h1>
       {staff && <p className="muted" style={{ marginTop: -6 }}>For the door team. Use the email your event admin added you with.</p>}
+      {!staff && <SocialButtons mode="signin" onToken={social} />}
+      {socialError && <p role="alert" style={{ color: "var(--danger-text)", fontSize: 13, marginTop: -8 }}>{socialError}</p>}
       <form onSubmit={submit}>
         <Field label="Email"><Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus={!email} /></Field>
         <Field label="Password" error={error}><Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required invalid={!!error} autoFocus={staff && !!email} /></Field>

@@ -4,6 +4,7 @@ import { ApiError } from "../../api/client";
 import { homeFor, useAuth } from "../../auth/AuthProvider";
 import { Button, Field, Input } from "../../components/ui";
 import { AuthFrame } from "./AuthFrame";
+import { SocialButtons, socialErrorText, type Provider } from "./SocialButtons";
 import "./auth.css";
 
 type Errors = { email?: string; password?: string; code?: string; other?: string };
@@ -25,7 +26,7 @@ function readErrors(err: unknown): Errors {
  * with the workspaces this email was already invited to.
  */
 export default function CreateAccount() {
-  const { me, register, verifySignup, resendSignupCode } = useAuth();
+  const { me, register, verifySignup, resendSignupCode, socialSignIn } = useAuth();
   const nav = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -63,6 +64,12 @@ export default function CreateAccount() {
     catch (err) { setErrors(readErrors(err)); }
   };
 
+  const social = async (provider: Provider, idToken: string, fullName: string) => {
+    setErrors({});
+    try { const m = await socialSignIn(provider, idToken, fullName); nav(homeFor(m), { replace: true }); }
+    catch (err) { setErrors({ other: socialErrorText(err, provider) }); }
+  };
+
   if (sentTo) {
     return (
       <AuthFrame>
@@ -97,8 +104,9 @@ export default function CreateAccount() {
         <h1>Create an account</h1>
         <p className="muted">You will be the admin of your own workspace. Add events, guests and door staff from there.</p>
       </div>
+      <SocialButtons mode="signup" onToken={social} />
       <form onSubmit={submit}>
-        <Field label="Email" error={errors.email}><Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus invalid={!!errors.email} /></Field>
+        <Field label="Email" error={errors.email}><Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required invalid={!!errors.email} /></Field>
         <Field label="Password" hint="At least 10 characters. A short sentence you will remember works well." error={errors.password}><Input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={10} invalid={!!errors.password} /></Field>
         {errors.other && <p style={{ color: "var(--danger-text)", fontSize: 13 }}>{errors.other}</p>}
         <Button type="submit" variant="primary" block loading={busy}>Continue</Button>

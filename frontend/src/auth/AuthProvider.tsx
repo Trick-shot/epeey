@@ -12,6 +12,8 @@ interface Auth {
   register: (email: string, password: string, full_name?: string) => Promise<{ email: string; expires_in: number }>;
   verifySignup: (email: string, code: string) => Promise<Me>;
   resendSignupCode: (email: string) => Promise<void>;
+  /** Google or Apple: signs in, or links or creates the account (rules on the server). */
+  socialSignIn: (provider: "google" | "apple", idToken: string, fullName?: string) => Promise<Me>;
   signOut: () => void;
   refresh: () => Promise<Me | null>;
 }
@@ -58,11 +60,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await api("/api/auth/register/resend/", { method: "POST", body: { email }, auth: false });
   }, []);
 
+  const socialSignIn = useCallback(async (provider: "google" | "apple", id_token: string, full_name = "") => {
+    const t = await api<{ access: string; refresh: string }>(`/api/auth/social/${provider}/`, { method: "POST", body: { id_token, full_name }, auth: false });
+    tokens.set(t.access, t.refresh);
+    const m = await api<Me>("/api/me/");
+    setMe(m);
+    return m;
+  }, []);
+
   const signOut = useCallback(() => { tokens.clear(); setMe(null); qc.clear(); }, [qc]);
 
   const value = useMemo(
-    () => ({ me, loading, signIn, register, verifySignup, resendSignupCode, signOut, refresh }),
-    [me, loading, signIn, register, verifySignup, resendSignupCode, signOut, refresh],
+    () => ({ me, loading, signIn, register, verifySignup, resendSignupCode, socialSignIn, signOut, refresh }),
+    [me, loading, signIn, register, verifySignup, resendSignupCode, socialSignIn, signOut, refresh],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

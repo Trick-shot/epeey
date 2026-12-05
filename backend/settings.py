@@ -142,6 +142,16 @@ SIMPLE_JWT = {
     "UPDATE_LAST_LOGIN": True,
 }
 
+# Sign in with Google and Apple (apps/accounts/social.py). Each list holds every client id a
+# token may be made for; the FIRST one is the web's (Google's web client id, Apple's
+# Services ID), the rest are the iPhone and Android apps'. Empty means that button is off.
+SOCIAL_CLIENT_IDS = {
+    "google": config("GOOGLE_CLIENT_IDS", default="", cast=Csv()),
+    "apple": config("APPLE_CLIENT_IDS", default="", cast=Csv()),
+}
+# Apple's web sign-in needs a return URL registered on the Services ID, even in its pop-up mode.
+APPLE_REDIRECT_URI = config("APPLE_REDIRECT_URI", default=f"{SITE_URL}/sign-in")
+
 CORS_ALLOWED_ORIGINS = config("CORS_ALLOWED_ORIGINS", default="http://localhost:5173", cast=Csv())
 
 # Background jobs: DB-backed broker, no Redis to run.
