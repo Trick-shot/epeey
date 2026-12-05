@@ -212,7 +212,7 @@ def _tell_admins_scheduled(ws: Workspace) -> None:
                     f"On {when} everything in it is deleted for good: events, guest lists, cards and team accounts.",
                     f"If this is a mistake, or you need a copy of your guest lists first, reply to this email or write to {contact} before then.",
                 ],
-                "footer": f"Sent by Trickshot Invitations for {ws.name}.",
+                "footer": f"Sent by Epeey for {ws.name}.",
             },
             f"Your workspace {ws.name} will be deleted on {when}.\n\nIt is closed now. On {when} everything in it is deleted for good.\nIf this is a mistake, or you need a copy of your guest lists, write to {contact} before then.",
         )
@@ -228,6 +228,6 @@ def _tell_admins_restored(ws: Workspace) -> None:
             email,
             f"{ws.name} is open again",
             "email/button.html",
-            {"kicker": ws.name, "title": "Your workspace is back", "paragraphs": ["Trickshot has cancelled the deletion. Everything is as you left it: events, guests, cards and team."], "cta": "Open your workspace", "url": f"{support._site()}/app/{ws.slug}", "footer": f"Sent by Trickshot Invitations for {ws.name}."},
+            {"kicker": ws.name, "title": "Your workspace is back", "paragraphs": ["Trickshot has cancelled the deletion. Everything is as you left it: events, guests, cards and team."], "cta": "Open your workspace", "url": f"{support._site()}/app/{ws.slug}", "footer": f"Sent by Epeey for {ws.name}."},
             f"Trickshot has cancelled the deletion of {ws.name}. Everything is as you left it.\n{support._site()}/app/{ws.slug}",
         )

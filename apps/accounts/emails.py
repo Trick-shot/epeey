@@ -27,8 +27,8 @@ def report(exc: Exception) -> None:
 def _send(to: str, subject: str, template: str, ctx: dict, text: str) -> bool:
     """True if the mail server accepted it. Failures are logged and reported, not raised and not
     hidden: the caller decides what to tell the person (fail_silently used to swallow them)."""
-    support_email = _support_email()
-    ctx = {"subject": subject, "site_url": settings.SITE_URL.rstrip("/"), "support_email": support_email, **ctx}
+    support_email, company = _platform_contact()
+    ctx = {"subject": subject, "site_url": settings.SITE_URL.rstrip("/"), "support_email": support_email, "company": company, **ctx}
     try:
         html = render_to_string(template, ctx)
         # Replies go to the support address set in the platform settings, not to a no-reply box.
@@ -42,13 +42,16 @@ def _send(to: str, subject: str, template: str, ctx: dict, text: str) -> bool:
         return False
 
 
-def _support_email() -> str:
+def _platform_contact() -> tuple[str, str]:
+    """The support address and the company name from the platform settings. The product is Epeey;
+    the company behind it (business_name, "Trickshot" by default) signs the footer."""
     try:
         from apps.tenancy.models import PlatformSettings
 
-        return PlatformSettings.current().support_email
+        p = PlatformSettings.current()
+        return p.support_email, p.business_name
     except Exception:  # noqa: BLE001  (before migrations, or the table is unreachable)
-        return "hello@trickshot.tech"
+        return "hello@trickshot.tech", "Trickshot"
 
 
 def role_label(role: str) -> str:
@@ -61,7 +64,7 @@ def send_invite_email(*, user: User, workspace, url: str, inviter: User | None =
     if event is not None:
         bullets = [f"Scan guests in at {event.name} on {event.date:%-d %B}.", "Set a password to get started."]
     else:
-        bullets = [f"You now have access to {workspace.name} on Trickshot Invitations.", "Set a password to get started."]
+        bullets = [f"You now have access to {workspace.name} on Epeey.", "Set a password to get started."]
     note = f"This link works for 7 days and only once. Your login is {user.email}."
     return _send(
         user.email,
@@ -78,7 +81,7 @@ def send_invite_email(*, user: User, workspace, url: str, inviter: User | None =
             "url": url,
             "note": note,
             "fallback_url": url,
-            "footer": f"Sent by Trickshot Invitations for {workspace.name}.",
+            "footer": f"Sent by Epeey for {workspace.name}.",
         },
         f"{title}\n\n" + "\n".join(f"- {b}" for b in bullets) + f"\n\nSet your password: {url}\n\n{note}",
     )
@@ -93,18 +96,18 @@ def send_reset_email(*, user: User, url: str):
     note = "This link works for 7 days and only once."
     return _send(
         user.email,
-        "Reset your Trickshot Invitations password",
+        "Reset your Epeey password",
         "email/button.html",
         {
             "preheader": paragraphs[0],
-            "kicker": "Trickshot Invitations",
+            "kicker": "Epeey",
             "title": title,
             "paragraphs": paragraphs,
             "cta": "Choose a new password",
             "url": url,
             "note": note,
             "fallback_url": url,
-            "footer": "Sent by Trickshot Invitations.",
+            "footer": "Sent by Epeey.",
         },
         f"{title}\n\n" + "\n\n".join(paragraphs) + f"\n\nChoose a new password: {url}\n\n{note}",
     )
@@ -117,17 +120,17 @@ def send_code_email(*, email: str, code: str):
     pretty = f"{code[:3]} {code[3:]}"
     _send(
         email,
-        f"{pretty} is your Trickshot Invitations code",
+        f"{pretty} is your Epeey code",
         "email/code.html",
         {
             "preheader": f"Your code is {pretty}",
-            "kicker": "Trickshot Invitations",
+            "kicker": "Epeey",
             "title": title,
             "paragraphs": [body],
             "code": pretty,
             "note": note,
             "fallback_url": "",
-            "footer": "Sent by Trickshot Invitations.",
+            "footer": "Sent by Epeey.",
             "questions_footer": True,
         },
         f"{title}\n\nYour code: {code}\n\n{body}\n\n{note}",

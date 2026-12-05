@@ -403,6 +403,6 @@ def _tell_clients_repriced(preview: dict) -> None:
                     m.user.email,
                     f"Your SMS rate is now TZS {price}",
                     "email/button.html",
-                    {"kicker": ws.name, "title": f"SMS are now TZS {price} each", "paragraphs": [f"SMS on bills that are still open are now charged at TZS {price}, including those already sent.", *lines, "Bills already invoiced or paid do not change."], "cta": "See your bill", "url": f"{_site()}/app/{ws.slug}/billing", "footer": f"Sent by Trickshot Invitations for {ws.name}."},
+                    {"kicker": ws.name, "title": f"SMS are now TZS {price} each", "paragraphs": [f"SMS on bills that are still open are now charged at TZS {price}, including those already sent.", *lines, "Bills already invoiced or paid do not change."], "cta": "See your bill", "url": f"{_site()}/app/{ws.slug}/billing", "footer": f"Sent by Epeey for {ws.name}."},
                     f"SMS on your open bills are now charged at TZS {price} each, including those already sent.\n" + "\n".join(lines) + "\nBills already invoiced or paid do not change.",
                 )

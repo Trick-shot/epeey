@@ -66,3 +66,7 @@ def test_forgot_password_is_quiet_and_sends_a_link(mailoutbox, admin_a):
     r = client.post("/api/auth/forgot/", {"email": admin_a.email}, content_type="application/json")
     assert r.status_code == 200
     assert len(mailoutbox) == 1 and "/set-password/" in mailoutbox[0].body
+    # The product is Epeey; the company (PlatformSettings.business_name) signs the footer.
+    assert mailoutbox[0].subject == "Reset your Epeey password"
+    html = mailoutbox[0].alternatives[0][0]
+    assert "Trickshot Invitations" not in html and "Epeey by Trickshot" in html

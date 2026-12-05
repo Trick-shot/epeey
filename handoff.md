@@ -25,7 +25,7 @@ Run, test and deploy the multi-tenant QR invitation platform (Django 5 + DRF bac
 
 **Messaging:**
 - SMS: Beem, `MESSAGING_PROVIDER=beem`, sender `NYUMBAHUB` (approved on this account; `TRICKSHOT` pending approval). Verified end to end: Beem delivery report DELIVERED to Erick's phone.
-- Email: Brevo SMTP relay, verified sender `Trickshot Invitations <hello@trickshot.tech>`, domain authenticated (DKIM/DMARC), server IP in Brevo's authorised IPs. Designed HTML emails (invite, reset, code) verified.
+- Email: Brevo SMTP relay, sender `hello@trickshot.tech` with its display name from `DEFAULT_FROM_EMAIL` in the server `.env` (it was `Trickshot Invitations`; since the Dec 2026 brand change the code default is `Epeey <hello@trickshot.tech>`), domain authenticated (DKIM/DMARC), server IP in Brevo's authorised IPs. Designed HTML emails (invite, reset, code) verified.
 - Sentry: `SENTRY_DSN`, `VITE_SENTRY_DSN`, `SENTRY_ENVIRONMENT=test` are in the server `.env`; `update.sh` tags releases `epeey@<sha>` (`invitations@<sha>` before the rename).
 
 **Scheduled job:** django-q schedule `purge-deleted-workspaces` → `apps.tenancy.deletion.purge_due`, daily about 08:37 UTC (created by `update.sh` via `manage.py purge_deleted_workspaces --schedule`).

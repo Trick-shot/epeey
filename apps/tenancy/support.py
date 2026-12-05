@@ -104,7 +104,7 @@ def finish(session_id: int) -> str:
                 "paragraphs": [f"Reason given: {session.reason}", *lines],
                 "cta": "Open your workspace",
                 "url": f"{_site()}/app/{ws.slug}/settings",
-                "footer": f"Sent by Trickshot Invitations for {ws.name}.",
+                "footer": f"Sent by Epeey for {ws.name}.",
             },
             f"{who} from Trickshot finished in edit mode.\nReason: {session.reason}\n\n" + "\n".join(lines),
         )

@@ -22,7 +22,7 @@ export function PageLoader() {
           <circle cx="16.5" cy="17" r="1.4" fill="#d8ee3f" />
         </svg>
         <div className="boot-bar" />
-        <div className="boot-name">Trickshot Invitations</div>
+        <div className="boot-name">Epeey</div>
       </div>
     </div>
   );
