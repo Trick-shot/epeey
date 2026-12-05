@@ -253,9 +253,9 @@ def _tell_admins(ws, actor, changes, reason):
         if m.user.email:
             _send(
                 m.user.email,
-                "Your details on Trickshot Invitations were updated",
+                "Your details on Epeey were updated",
                 "email/button.html",
-                {"kicker": ws.name, "title": f"{who} from Trickshot updated your details", "paragraphs": [f"Why: {reason}", *changes], "cta": "Open your workspace", "url": f"{support._site()}/app/{ws.slug}/settings", "footer": f"Sent by Trickshot Invitations for {ws.name}."},
+                {"kicker": ws.name, "title": f"{who} from Trickshot updated your details", "paragraphs": [f"Why: {reason}", *changes], "cta": "Open your workspace", "url": f"{support._site()}/app/{ws.slug}/settings", "footer": f"Sent by Epeey for {ws.name}."},
                 f"{who} from Trickshot updated your details.\nWhy: {reason}\n\n" + "\n".join(changes),
             )
 

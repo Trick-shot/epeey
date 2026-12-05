@@ -36,7 +36,7 @@ export default function Message() {
   const { workspace } = useWorkspace();
   const sender = (workspace?.name ?? "Trickshot").split(" ")[0].toUpperCase().slice(0, 11);
   const now = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  const linkify = (t: string) => t.split(/(trickshot\.tech\/i\/\w+)/g).map((part, i) => /^trickshot\.tech\/i\//.test(part) ? <span key={i} className="sms-link">{part}</span> : part);
+  const linkify = (t: string) => t.split(/(epeey\.tz\/i\/\w+)/g).map((part, i) => /^epeey\.tz\/i\//.test(part) ? <span key={i} className="sms-link">{part}</span> : part);
   if (!q.data) return q.isError
     ? <div className="panel"><ErrorState title="The message did not load" onRetry={() => q.refetch()} /></div>
     : <div className="split" aria-hidden><div className="stack"><Skel w={200} h={18} /><Skel h={180} r={8} /><Skel w={260} h={12} /><Skel h={120} r={8} /></div><Skel h={420} r={28} /></div>;
