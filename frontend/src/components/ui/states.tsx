@@ -8,19 +8,14 @@
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { Mark } from "./Mark";
 
 /** Full-screen loader. Same markup and classes as the boot screen in index.html, so the hand-over is seamless. */
 export function PageLoader() {
   return (
     <div className="boot" role="status" aria-label="Loading">
       <div className="boot-in">
-        <svg className="boot-mark" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 4h16a2 2 0 0 1 2 2v3.2a2.8 2.8 0 0 0 0 5.6V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-3.2a2.8 2.8 0 0 0 0-5.6V6a2 2 0 0 1 2-2z" fill="#6341a8" />
-          <rect x="6.5" y="8.5" width="6" height="6" rx="1" stroke="#fff" strokeWidth="1.6" fill="none" />
-          <rect x="8.6" y="10.6" width="1.8" height="1.8" fill="#fff" />
-          <rect x="15" y="8.5" width="3" height="1.8" rx=".6" fill="#fff" /><rect x="15" y="12.7" width="3" height="1.8" rx=".6" fill="#fff" />
-          <circle cx="16.5" cy="17" r="1.4" fill="#d8ee3f" />
-        </svg>
+        <Mark className="boot-mark" />
         <div className="boot-bar" />
         <div className="boot-name">Epeey</div>
       </div>
