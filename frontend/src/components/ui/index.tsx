@@ -7,6 +7,7 @@ import { useEffect, useState, type ButtonHTMLAttributes, type InputHTMLAttribute
 import { AnimatePresence, motion } from "framer-motion";
 import { CountUp, riseIn, EASE } from "./motion";
 import { MAX_CAPACITY } from "../../api/types";
+import { Mark } from "./Mark";
 import { NavLink } from "react-router-dom";
 import "./ui.css";
 
@@ -53,15 +54,7 @@ export function Avatar({ initials, round, size }: { initials: string; round?: bo
   return <span className={`avatar ${round ? "round" : ""} ${size ?? ""}`}>{initials}</span>;
 }
 export function Logo({ size = 24 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-label="Epeey">
-      <path d="M4 4h16a2 2 0 0 1 2 2v3.2a2.8 2.8 0 0 0 0 5.6V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-3.2a2.8 2.8 0 0 0 0-5.6V6a2 2 0 0 1 2-2z" fill="var(--accent)" />
-      <rect x="6.5" y="8.5" width="6" height="6" rx="1" stroke="var(--accent-on)" strokeWidth="1.6" fill="none" />
-      <rect x="8.6" y="10.6" width="1.8" height="1.8" fill="var(--accent-on)" />
-      <rect x="15" y="8.5" width="3" height="1.8" rx=".6" fill="var(--accent-on)" /><rect x="15" y="12.7" width="3" height="1.8" rx=".6" fill="var(--accent-on)" />
-      <circle cx="16.5" cy="17" r="1.4" fill="var(--action)" />
-    </svg>
-  );
+  return <Mark size={size} label="Epeey" />;
 }
 export function CardThumb({ width = 44 }: { width?: number }) {
   const h = (width * 60) / 44;

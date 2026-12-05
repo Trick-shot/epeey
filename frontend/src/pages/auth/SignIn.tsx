@@ -41,7 +41,7 @@ export default function SignIn({ staff = false }: { staff?: boolean }) {
     <AuthFrame blob={!staff}>
       {staff && (
         <>
-          <div className="staff-brand"><img src="/email-mark.png" alt="" width={22} height={22} style={{ borderRadius: 5 }} /> Epeey</div>
+          <div className="staff-brand"><img src="/email-mark.png?v=2" alt="" width={22} height={22} style={{ borderRadius: 5 }} /> Epeey</div>
           <div className="staff-hero" aria-hidden><i /><i /><i /><i /><img src="/illustrations/scanner-phone.png" alt="" /></div>
         </>
       )}
