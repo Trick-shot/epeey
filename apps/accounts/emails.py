@@ -115,7 +115,7 @@ def send_code_email(*, email: str, code: str):
     body = f"Enter this code on the page where you created your account. It confirms that {email} is yours."
     note = "The code works for 15 minutes. If you did not create an account, ignore this email and nothing happens."
     pretty = f"{code[:3]} {code[3:]}"
-    _send(
+    return _send(
         email,
         f"{pretty} is your Trickshot Invitations code",
         "email/code.html",

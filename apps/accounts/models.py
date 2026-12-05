@@ -53,3 +53,27 @@ class User(AbstractBaseUser, PermissionsMixin):
     def initials(self):
         parts = [p for p in self.full_name.split() if p]
         return "".join(p[0] for p in parts[:2]).upper() or self.email[:2].upper()
+
+
+class SignupCode(models.Model):
+    """
+    A sign-up waiting for its 6-digit email code. Nothing else exists yet: the user,
+    the workspace and any invited memberships are only touched once the code is right,
+    so typing someone else's email into the sign-up form gets you nowhere.
+    The code and the chosen password are stored hashed, never in plain text.
+    """
+
+    email = models.EmailField(db_index=True)
+    full_name = models.CharField(max_length=120, blank=True)
+    password_hash = models.CharField(max_length=128)
+    code_hash = models.CharField(max_length=64)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Sign-up code for {self.email}"
