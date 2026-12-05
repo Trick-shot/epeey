@@ -34,7 +34,8 @@ export default function Message() {
   const dirty = body !== (q.data?.body ?? "") || welcome !== (q.data?.welcome_body ?? "") || welcomeOn !== (q.data?.welcome_enabled ?? true);
   const welcomeBad = welcomeOn && (!welcome.trim() || welcome.includes("{link}"));
   const { workspace } = useWorkspace();
-  const sender = (workspace?.name ?? "Trickshot").split(" ")[0].toUpperCase().slice(0, 11);
+  // The sender name guests really see (EPEEY on the platform account); the workspace's first word only without an SMS account.
+  const sender = (workspace?.sms_sender || (workspace?.name ?? "Trickshot").split(" ")[0]).toUpperCase().slice(0, 11);
   const now = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   const linkify = (t: string) => t.split(/(epeey\.tz\/i\/\w+)/g).map((part, i) => /^epeey\.tz\/i\//.test(part) ? <span key={i} className="sms-link">{part}</span> : part);
   if (!q.data) return q.isError

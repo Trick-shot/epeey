@@ -114,5 +114,15 @@ def get_provider_for(workspace) -> BaseProvider:
     credential = getattr(workspace, "credential", None)
     if credential is not None and credential.api_key_enc:
         api_key, secret = credential.get_secrets()
-        return BeemProvider(api_key, secret, credential.sender_id or settings.MESSAGING["BEEM_SENDER_ID"])
+        return BeemProvider(api_key, secret, sender_id_for(workspace))
     return platform_provider()
+
+
+def sender_id_for(workspace) -> str:
+    """The sender name guests see on this workspace's SMS: its own Beem sender ID when it sends with
+    its own keys, else the platform's (BEEM_SENDER_ID). The message preview shows it, so it must
+    make the same choice as get_provider_for."""
+    credential = getattr(workspace, "credential", None)
+    if credential is not None and credential.api_key_enc and credential.sender_id:
+        return credential.sender_id
+    return settings.MESSAGING["BEEM_SENDER_ID"]

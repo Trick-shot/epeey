@@ -38,6 +38,26 @@ def test_settings_and_credentials_are_write_only(api_a, ws_a):
     assert api_a.get(url).data["messaging"]["mode"] == "platform"
 
 
+def test_the_sms_sender_shown_is_the_one_guests_get(api_a, ws_a, settings):
+    """The message preview and Settings name the sender guests really see: the platform's, or the
+    workspace's own once it brings its own Beem keys."""
+    from apps.messaging.providers import get_provider_for
+
+    settings.MESSAGING = {**settings.MESSAGING, "DEFAULT_PROVIDER": "beem", "BEEM_API_KEY": "k", "BEEM_SECRET_KEY": "s", "BEEM_SENDER_ID": "EPEEY"}
+    url = f"/api/workspaces/{ws_a.slug}/settings/"
+
+    def preview():
+        me = api_a.get("/api/me/").data
+        return next(m["workspace"]["sms_sender"] for m in me["memberships"] if m["workspace"]["slug"] == ws_a.slug)
+
+    def sent_as():
+        return get_provider_for(Workspace.objects.get(pk=ws_a.pk)).sender_id
+
+    assert preview() == api_a.get(url).data["messaging"]["sender_id"] == sent_as() == "EPEEY"
+    api_a.put(url + "credentials/", {"sender_id": "NYONI", "api_key": "abcd1234efgh", "secret_key": "s3cr3t"})
+    assert preview() == api_a.get(url).data["messaging"]["sender_id"] == sent_as() == "NYONI"
+
+
 def test_coordinator_cannot_change_settings(coordinator_a, ws_a):
     assert client_for(coordinator_a).patch(f"/api/workspaces/{ws_a.slug}/settings/", {"name": "X"}).status_code == 403
 

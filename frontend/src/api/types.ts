@@ -2,7 +2,7 @@
 export const MAX_CAPACITY = 20;
 export type Role = "admin" | "coordinator" | "door_staff";
 
-export interface WorkspaceBrief { slug: string; name: string; logo: string | null; default_country: string; default_language: string; event_count: number }
+export interface WorkspaceBrief { slug: string; name: string; logo: string | null; default_country: string; default_language: string; event_count: number; sms_sender: string }
 export interface SupportSessionBrief { id: number; mode: "view" | "edit"; reason: string; expires_at: string; workspace_id: number; workspace: WorkspaceBrief }
 export interface Me { id: number; email: string; full_name: string; phone: string; initials: string; is_platform_owner: boolean; memberships: { workspace: WorkspaceBrief; role: Role }[]; support?: SupportSessionBrief[] }
 

@@ -13,6 +13,13 @@ class WorkspaceBriefSerializer(serializers.Serializer):
     default_country = serializers.CharField()
     default_language = serializers.CharField()
     event_count = serializers.SerializerMethodField()
+    sms_sender = serializers.SerializerMethodField()
+
+    def get_sms_sender(self, ws):
+        # The sender name guests see, for the message preview. Empty when no SMS account is set up.
+        from apps.messaging.providers import sender_id_for
+
+        return sender_id_for(ws)
 
     def get_event_count(self, ws):
         # Event.workspace has related_name="+", so count explicitly; the front end uses
@@ -89,14 +96,14 @@ class MeSerializer(serializers.ModelSerializer):
 
         from apps.tenancy.models import SupportSession
 
-        qs = SupportSession.objects.filter(user=user, ended_at__isnull=True, expires_at__gt=timezone.now()).select_related("workspace")
+        qs = SupportSession.objects.filter(user=user, ended_at__isnull=True, expires_at__gt=timezone.now()).select_related("workspace__credential")
         return [
             {"id": s.pk, "mode": s.mode, "reason": s.reason, "expires_at": s.expires_at, "workspace_id": s.workspace_id, "workspace": WorkspaceBriefSerializer(s.workspace).data}
             for s in qs
         ]
 
     def get_memberships(self, user):
-        qs = user.memberships.filter(is_active=True, workspace__status="active").select_related("workspace")
+        qs = user.memberships.filter(is_active=True, workspace__status="active").select_related("workspace__credential")
         return MembershipBriefSerializer(qs, many=True).data
 
 

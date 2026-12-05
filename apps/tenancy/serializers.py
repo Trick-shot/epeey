@@ -17,7 +17,9 @@ class WorkspaceSettingsSerializer(serializers.ModelSerializer):
     def get_messaging(self, ws):
         cred = getattr(ws, "credential", None)
         if cred is None or not cred.api_key_enc:
-            return {"mode": "platform", "sender_id": "", "api_key_masked": ""}
+            from apps.messaging.providers import sender_id_for
+
+            return {"mode": "platform", "sender_id": sender_id_for(ws), "api_key_masked": ""}
         return {"mode": "own", "provider": cred.provider, "sender_id": cred.sender_id, "api_key_masked": cred.api_key_masked}
 
 
