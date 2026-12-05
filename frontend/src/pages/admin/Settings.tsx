@@ -44,7 +44,7 @@ export default function Settings() {
           {q.data?.messaging.mode === "own" ? (
             <><p className="muted">Sending from your own Beem account as <b>{q.data.messaging.sender_id}</b>. Key {q.data.messaging.api_key_masked}.</p><div className="row"><Button onClick={() => setCredOpen(true)}>Replace keys</Button><Button variant="ghost" onClick={() => clearCred.mutate()}>Use the platform account instead</Button></div></>
           ) : (
-            <><p className="muted">Sending through the Trickshot platform account. Messages are metered to this workspace.</p><div><Button onClick={() => setCredOpen(true)}>Use my own Beem account</Button></div></>
+            <><p className="muted">Sending {q.data?.messaging.sender_id ? <>as <b>{q.data.messaging.sender_id}</b> </> : null}through the Trickshot platform account. Messages are metered to this workspace.</p><div><Button onClick={() => setCredOpen(true)}>Use my own Beem account</Button></div></>
           )}
         </section>
         <section className="panel panel-pad stack" style={{ gap: 12 }}>
