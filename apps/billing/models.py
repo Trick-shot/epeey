@@ -28,6 +28,9 @@ class SmsRates(models.Model):
     class Meta:
         verbose_name_plural = "SMS rates"
 
+    def __str__(self):
+        return f"{self.price_per_sms} {self.currency} per SMS (cost {self.cost_per_sms})"
+
     @classmethod
     def current(cls) -> "SmsRates":
         obj, _ = cls.objects.get_or_create(pk=1)

@@ -14,4 +14,6 @@ requests>=2.32
 gunicorn>=23
 whitenoise>=6.8
 openpyxl>=3.1
-sentry-sdk[django]>=2.74
+# <3: Sentry 3.0 dropped LoggingIntegration(sentry_logs_level=...), which backend/settings.py uses.
+# Port the settings (tests/test_settings.py loads them with Sentry on) before lifting the cap.
+sentry-sdk[django]>=2.74,<3

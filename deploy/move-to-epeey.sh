@@ -84,8 +84,14 @@ chmod 600 "$NEW/.env"
 if grep -q "$OLD" "$NEW/.env"; then die "$NEW/.env still names the old folder"; fi
 git config --system --get-all safe.directory 2>/dev/null | grep -qx "$NEW" || git config --system --add safe.directory "$NEW"
 
-say "Fresh virtualenv in $NEW"
-sudo -u "$APP_USER" -H bash -c "cd '$NEW' && { [ -x .venv/bin/python ] || python3 -m venv .venv; } && PIP_CACHE_DIR='$NEW/.cache/pip' .venv/bin/pip install -q -r requirements.txt"
+say "Fresh virtualenv in $NEW, with the package versions the live site runs"
+# The move changes names, not versions: pin every package to what the old venv has. A plain install
+# takes the newest of everything; on 4 Dec 2026 that pulled in Sentry 3.0, which broke settings.py.
+PINS="$NEW/.cache/live-site-versions.txt"
+mkdir -p "$NEW/.cache"
+"$OLD/.venv/bin/pip" freeze --exclude-editable | grep '==' > "$PINS" || die "could not read the package versions in $OLD/.venv"
+chown -R "$APP_USER:$APP_USER" "$NEW/.cache"
+sudo -u "$APP_USER" -H bash -c "cd '$NEW' && { [ -x .venv/bin/python ] || python3 -m venv .venv; } && PIP_CACHE_DIR='$NEW/.cache/pip' .venv/bin/pip install -q -r requirements.txt -c '$PINS'"
 sudo -u "$APP_USER" -H bash -c "cd '$NEW' && .venv/bin/python manage.py check && .venv/bin/python manage.py migrate --noinput && .venv/bin/python manage.py collectstatic --noinput >/dev/null"
 
 if [ ! -f /etc/epeey-build.env ] && [ -f /etc/invitations-build.env ]; then
