@@ -1,6 +1,8 @@
 Django>=5.2,<5.3
 djangorestframework>=3.15
 djangorestframework-simplejwt>=5.4
+# Checks Google and Apple ID tokens (apps/accounts/social.py). simplejwt already pulls it in.
+PyJWT[crypto]>=2.9
 django-cors-headers>=4.6
 django-q2>=1.7
 python-decouple>=3.8

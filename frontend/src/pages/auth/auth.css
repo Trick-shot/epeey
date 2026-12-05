@@ -28,3 +28,11 @@
 .staff-hero i:nth-child(4) { right: 30%; bottom: 14px; border-left: 0; border-top: 0; border-bottom-right-radius: 4px; }
 .auth-card .link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--text-accent); cursor: pointer; }
 .auth-card .link-button:hover { text-decoration: underline; }
+
+/* Google and Apple (SocialButtons). Google draws its own button; Apple's script draws
+   its own too (black, "Continue with Apple"), at the same height. */
+.social { display: flex; flex-direction: column; gap: 12px; }
+.social-google { min-height: 44px; display: flex; justify-content: center; }
+.social-apple { height: 44px; width: 100%; max-width: 400px; align-self: center; cursor: pointer; }
+.social-or { display: flex; align-items: center; gap: 12px; color: var(--text-tertiary); font-size: 12px; margin-top: 4px; }
+.social-or::before, .social-or::after { content: ""; flex: 1; height: 1px; background: var(--border-default); }

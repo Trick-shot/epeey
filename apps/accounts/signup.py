@@ -125,18 +125,29 @@ def _activate(pending: SignupCode) -> tuple[User, Workspace]:
     user.password = pending.password_hash
     if pending.full_name and not user.full_name:
         user.full_name = pending.full_name
+    user.email_verified_at = user.email_verified_at or timezone.now()
     user.save()
 
     # Invited before signing up: the code proves the email, so turn on what they were
     # invited to instead of giving them a second, empty workspace.
     invited = Membership.objects.filter(user=user)
     if invited.exists():
+        close_open_links(user)
         invited.update(is_active=True)
         return user, invited.select_related("workspace").order_by("id").first().workspace
-    return user, _own_workspace(user)
+    return user, own_workspace(user)
 
 
-def _own_workspace(user: User) -> Workspace:
+def close_open_links(user: User) -> None:
+    """Set-password links still open for an account its real owner has just claimed. An
+    invite can go by SMS to whatever number the admin typed, so leaving it open would let
+    that number set a new password on the account."""
+    from apps.tenancy.models import MemberInvite
+
+    MemberInvite.objects.filter(user=user, used_at__isnull=True).update(used_at=timezone.now())
+
+
+def own_workspace(user: User) -> Workspace:
     local = user.email.split("@")[0]
     display = (user.full_name.split()[0] if user.full_name else local).strip()
     base = slugify(local)[:40] or "workspace"

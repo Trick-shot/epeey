@@ -231,3 +231,88 @@ class MemberViewSet(WorkspaceScopedMixin, viewsets.ModelViewSet):
             invited_by=request.user,
         )
         return Response({"detail": "Invite sent.", "expires_at": invite.expires_at, "delivery": getattr(invite, "delivery", {})})
+
+
+def _social_error(exc):
+    return Response({"detail": exc.message, "code": exc.code}, status=exc.status)
+
+
+class SocialConfigView(APIView):
+    """What the sign-in page needs to show the Google and Apple buttons. Ids, not secrets:
+    they are public by design, and a provider with none set has no button."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        from django.conf import settings
+
+        from .social import client_ids
+
+        google, apple = client_ids("google"), client_ids("apple")
+        return Response({
+            "google_client_id": google[0] if google else "",
+            "apple_client_id": apple[0] if apple else "",
+            "apple_redirect_uri": settings.APPLE_REDIRECT_URI if apple else "",
+        })
+
+
+class SocialSignInView(APIView):
+    """POST {id_token, full_name?} from Google or Apple: signs in, links or creates the account
+    (rules in apps/accounts/social.py) and returns the usual token pair."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+    def post(self, request, provider):
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        from .social import SocialError, sign_in, verify_token
+
+        try:
+            identity = verify_token(provider, str(request.data.get("id_token", "")))
+            result = sign_in(identity, full_name=str(request.data.get("full_name", "")))
+        except SocialError as exc:
+            return _social_error(exc)
+        user = result.user
+        from django.contrib.auth.models import update_last_login
+
+        update_last_login(None, user)
+        refresh = RefreshToken.for_user(user)
+        return Response(
+            {
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+                "workspace": result.workspace.slug if result.workspace else None,
+                "created": result.created,
+                # The app sends a new account (or one without a number) to the phone step.
+                "phone_needed": not user.phone,
+            },
+            status=status.HTTP_201_CREATED if result.created else status.HTTP_200_OK,
+        )
+
+
+class SocialConnectView(APIView):
+    """Settings: POST {id_token} connects Google or Apple to the signed-in account; DELETE removes it."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+    def post(self, request, provider):
+        from .social import SocialError, connect, verify_token
+
+        try:
+            connect(request.user, verify_token(provider, str(request.data.get("id_token", ""))))
+        except SocialError as exc:
+            return _social_error(exc)
+        return Response(MeSerializer(request.user).data)
+
+    def delete(self, request, provider):
+        from .social import SocialError, disconnect
+
+        try:
+            disconnect(request.user, provider)
+        except SocialError as exc:
+            return _social_error(exc)
+        return Response(MeSerializer(request.user).data)

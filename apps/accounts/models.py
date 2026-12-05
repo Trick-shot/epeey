@@ -37,6 +37,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     full_name = models.CharField(max_length=120, blank=True)
     phone = models.CharField(max_length=20, blank=True, help_text="E.164, used for SMS invites to staff")
     is_platform_owner = models.BooleanField(default=False, help_text="Can create workspaces. Cannot read their guest data.")
+    email_verified_at = models.DateTimeField(
+        null=True, blank=True,
+        help_text="When the email was proven: a sign-up code, or Google or Apple vouching for it.",
+    )
     is_staff = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     date_joined = models.DateTimeField(auto_now_add=True)
@@ -77,3 +81,30 @@ class SignupCode(models.Model):
 
     def __str__(self):
         return f"Sign-up code for {self.email}"
+
+
+class SocialLogin(models.Model):
+    """
+    A Google or Apple identity tied to an Epeey account. Found by the provider's stable
+    user id (`subject`), never by email: an email can change at the provider, and Apple
+    may hand out a private relay address.
+    """
+
+    GOOGLE, APPLE = "google", "apple"
+    PROVIDERS = [(GOOGLE, "Google"), (APPLE, "Apple")]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="social_logins")
+    provider = models.CharField(max_length=10, choices=PROVIDERS)
+    subject = models.CharField(max_length=255)
+    email = models.EmailField(blank=True, help_text="The email the provider gave at the last sign-in")
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["provider", "subject"], name="unique_social_identity"),
+            models.UniqueConstraint(fields=["user", "provider"], name="one_social_login_per_provider"),
+        ]
+
+    def __str__(self):
+        return f"{self.get_provider_display()} for {self.user}"
