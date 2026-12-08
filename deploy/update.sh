@@ -26,5 +26,8 @@ cd "$APP_DIR"
 sed "s#/srv/epeey#${APP_DIR}#g" "$APP_DIR/deploy/gunicorn.service" > /etc/systemd/system/epeey.service
 sed "s#/srv/epeey#${APP_DIR}#g" "$APP_DIR/deploy/qcluster.service" > /etc/systemd/system/epeey-q.service
 systemctl daemon-reload
+# Apply the units' [Install] lines too (WantedBy=mysql.service brings the app back after a MySQL upgrade).
+# reenable also drops links that an older version of a unit asked for.
+systemctl reenable --quiet epeey epeey-q
 systemctl restart epeey epeey-q
 echo "Deployed $(git -C "$APP_DIR" rev-parse --short HEAD)"
